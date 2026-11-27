@@ -1,0 +1,25 @@
+{
+  "name": "CreaTournoi",
+  "short_name": "CreaTournoi",
+  "description": "Créer et gérer des tournois EPS : poules autogérées, phase finale, terrains et tables, liaison élèves par QR code.",
+  "theme_color": "#1e4fe0",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#f2f5fc",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
