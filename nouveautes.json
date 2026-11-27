@@ -1,0 +1,25 @@
+[
+ {
+  "v": "1.1.0",
+  "date": "2026-11-27",
+  "titre": "CreaTournoi 1.1 — 27 novembre 2026",
+  "items": [
+   "Nouveau design aux couleurs du portail Mes Apps EPS, en jaune et bleu.",
+   "Mode, formule, organisation et arbitrage se choisissent sur des cartes avec une bulle « i » qui explique chaque type de tournoi.",
+   "Résumé en direct pendant la création : poules, nombre de matchs, rotations, terrains inutilisés.",
+   "Arbitrage au choix : automatique (parmi les joueurs au repos), manuel (choisi à chaque match) ou sans arbitre.",
+   "L'heure de début et le temps de rotation disparaissent : les matchs sont numérotés par rotation.",
+   "Numéro de version, fenêtre des nouveautés et proposition d'installation de l'appli."
+  ]
+ },
+ {
+  "v": "1.0.0",
+  "date": "2026-11-27",
+  "titre": "CreaTournoi 1.0",
+  "items": [
+   "Championnat, poules + phase finale ou élimination directe, en individuel ou par équipes, sur un ou plusieurs terrains ou tables.",
+   "Poules autogérées : chaque poule reçoit son tournoi par QR code dans l'appli élève TournoiTerrain et renvoie ses scores au professeur.",
+   "Classements, tableau final, chronomètre, composition d'équipes au hasard et grille d'observation."
+  ]
+ }
+]

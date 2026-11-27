@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a1428">
 <link rel="manifest" href="manifest.json">
+<script src="version.js"></script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>CreaTournoi</title>
@@ -41,7 +42,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab{flex:none;background:transparent;border:0;color:var(--mute);white-space:nowrap;padding:0 13px;border-radius:999px;min-height:40px;font-weight:700;cursor:pointer}
 .tab:hover{color:var(--ink);background:var(--panel)}
 .tab[aria-current=true]{color:#fff;background:var(--gB);box-shadow:0 4px 14px rgba(10,79,208,.45)}
-main{padding:18px 0 110px}
+main{padding:18px 0 28px}
 .hero{margin:6px 0 18px}
 .kick{margin:0;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c1)}
 .title{font:italic 900 clamp(28px,4.4vw,42px)/1.06 var(--sys);margin:6px 0 8px;text-wrap:balance}
@@ -160,6 +161,14 @@ td.pts{font:700 22px var(--cond);color:var(--c1)}
 .code{font:13px/1.3 ui-monospace,monospace;word-break:break-all;max-height:90px;overflow:auto;background:rgba(0,0,0,.35);padding:10px;border-radius:12px}
 @media(max-width:600px){.tabs{margin-left:0;width:100%}.brand h1{font-size:1.25rem}.slot{grid-template-columns:1fr;gap:8px}.when span,.when b{display:inline}.when b{font-size:30px;margin-left:8px}.m{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.m .ct,.m .ref{grid-column:1/-1}table{font-size:14px}th,td{padding:8px 6px}.bubble{margin-right:-34px}}
 @media(prefers-reduced-motion:no-preference){.dlg{animation:up .2s ease-out}@keyframes up{from{transform:translateY(14px) scale(.98);opacity:0}}}
+
+.ver{margin:26px 0 0;font-size:.8rem;color:var(--mute);text-align:center}
+.ver a{color:var(--c1);font-weight:700}
+.inst{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 18px;border-color:rgba(255,204,26,.45);background:linear-gradient(120deg,rgba(255,204,26,.14),rgba(61,139,255,.12))}
+.inst img{width:52px;height:52px;border-radius:22%;flex:none;box-shadow:0 0 18px rgba(255,204,26,.4)}
+.inst .tx{flex:1 1 220px}.inst .tx b{display:block;font-size:1.02rem}.inst .tx span{color:var(--mute);font-size:.88rem}
+.inst .row{flex:none}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:40;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);padding:12px 14px 12px 18px;border-radius:16px;background:#0f1d38;border:1px solid rgba(255,204,26,.55);box-shadow:0 14px 34px rgba(0,0,0,.55);font-weight:700}
 </style>
 </head>
 <body>
@@ -234,7 +243,7 @@ function curSlot(t){const s=t.matches.filter(m=>playable(m)&&!m.done).map(m=>m.s
 
 /* ---------- vues ---------- */
 function header(t){
- const inst=installEvt?`<button class="btn sm" data-act="install">Installer</button>`:'';
+ const inst=installEvt&&t?`<button class="btn sm" data-act="install">Installer</button>`:'';
  let tabs='';
  if(t){const T2=[['matchs','Matchs'],['terrains',t.label+'s en direct'],...(t.groups.length?[['classement','Classement']]:[]),...(t.format!=='rr'?[['tableau','Phase finale']]:[]),['qr','QR élèves'],['participants',t.mode==='team'?'Équipes':'Joueurs'],['reglages','Réglages']];
   tabs=`<nav class="tabs" aria-label="Sections du tournoi">${T2.map(([k,v])=>`<button class="tab" data-act="tab" data-k="${k}" aria-current="${S.tab===k}">${esc(v)}</button>`).join('')}</nav>`}
@@ -392,7 +401,7 @@ function handleResult(txt){if(!/^EPS-R1/.test(txt)){S.dlg={title:'QR non reconnu
 function render(){const t=T();let body='';
  if(S.view==='new')body=viewNew();else if(!t)body=viewHome();
  else body=({matchs:viewMatches,terrains:viewLive,qr:viewQR,classement:viewStand,tableau:viewKO,participants:viewPlayers,reglages:viewSet}[S.tab]||viewMatches)(t);
- $('#app').innerHTML=header(S.view==='new'?null:t)+`<main class="wrap">${hero(S.view==='new'?null:t)}${body}</main>`+(t?scoreDlg(t):'')+dlg();const sf=$('#fnew,#fstruct');if(sf)summary(sf)}
+ $('#app').innerHTML=header(S.view==='new'?null:t)+`<main class="wrap">${hero(S.view==='new'?null:t)}${S.view!=='new'&&!t?installCard():''}${body}${verLine()}</main>`+toastHtml()+(t?scoreDlg(t):'')+dlg();const sf=$('#fnew,#fstruct');if(sf)summary(sf)}
 
 /* ---------- actions ---------- */
 function parsePlayers(txt,old=[]){return txt.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>{const[n,mem]=line.split(':');const name=n.trim();const ex=old.find(p=>p.name===name);return{id:ex?.id||uid(),name,members:mem?mem.split(',').map(x=>x.trim()).filter(Boolean):[]}})}
@@ -437,7 +446,7 @@ const act={
  qrapp(){const u=ELEVE_URL;S.dlg={title:'App élève',html:`<p class="muted" style="margin:0">Les élèves scannent ce QR avec l'appareil photo pour ouvrir et installer l'app.</p><div class="qrbig">${QRT.svg(u)}</div><div class="code">${esc(u)}</div>`};render()},
  scanres(){QRT.scan('Scanner les résultats',handleResult)},
  copycode(e){copy(e.dataset.code)},
- install(){installEvt&&installEvt.prompt();installEvt=null;render()}
+ install(){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render()})}}
 };
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const f=act[el.dataset.act];if(!f)return;
  if(el.dataset.act==='closebg'){if(ev.target===el)act.close();return}ev.preventDefault();f(el,ev)});
@@ -460,7 +469,27 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(S.edit||S.dlg))act
 function updClock(){const c=$('#clock');if(c){c.textContent=fmtClock(S.clock.left);c.classList.toggle('end',S.clock.left<=0)}}
 setInterval(()=>{if(!S.clock.run)return;const n=Date.now();S.clock.left-=(n-S.clock.last)/1000;S.clock.last=n;updClock()},250);
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render()});
-try{if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+/* ---------- installation, version, mises à jour ---------- */
+const VERSION=typeof APP_VERSION!=='undefined'?APP_VERSION:'';
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IKEY='CT_INSTALL_PLUS_TARD';
+const later=()=>{try{return Date.now()-(+localStorage.getItem(IKEY)||0)<7*864e5}catch(e){return false}};
+function installCard(){if(standalone()||later())return '';
+ const head=`<img src="icon-192.png" alt="" width="52" height="52"><div class="tx"><b>Installer CreaTournoi sur cet appareil</b>`;
+ if(installEvt)return `<div class="card inst">${head}<span>Installe l'appli : accès en un geste depuis l'écran d'accueil et fonctionnement sans réseau au gymnase.</span></div><div class="row"><button class="btn sm" data-act="instlater">Plus tard</button><button class="btn pri" data-act="install">Installer</button></div></div>`;
+ if(isIOS)return `<div class="card inst">${head}<span>Sur iPhone ou iPad, dans Safari : touche le bouton <b style="display:inline">Partager</b> (carré avec une flèche), puis « <b style="display:inline">Sur l'écran d'accueil</b> ».</span></div><div class="row"><button class="btn sm" data-act="instlater">Plus tard</button></div></div>`;
+ return ''}
+const verLine=()=>`<p class="ver">CreaTournoi version ${esc(VERSION)} · <a href="#" data-act="news">Nouveautés</a></p>`;
+const toastHtml=()=>S.updated?`<div class="toast" role="status">Nouvelle version de CreaTournoi installée.<button class="btn sm pri" data-act="reload">Recharger</button></div>`:'';
+Object.assign(act,{
+ news(){window.voirNouveautes&&window.voirNouveautes()},
+ instlater(){try{localStorage.setItem(IKEY,String(Date.now()))}catch(e){}render()},
+ reload(){location.reload()}});
+window.addEventListener('appinstalled',()=>{installEvt=null;render()});
+try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){S.updated=true;render()}had=true});
+ navigator.serviceWorker.register('sw.js').then(r=>{document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{})}}catch(e){}
 
 /* ---------- exemple au premier lancement ---------- */
 load();
@@ -471,5 +500,6 @@ render();
 }
 </script>
 <script src="footer.js" data-pdc="prof" defer></script>
+<script src="nouveautes.js" defer></script>
 </body>
 </html>
