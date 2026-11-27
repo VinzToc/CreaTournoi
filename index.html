@@ -30,6 +30,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta
 .kick::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sun);margin-right:8px;vertical-align:1px}
 h1{font:800 clamp(28px,5vw,42px)/1.08 'Plus Jakarta Sans',sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
 h2{font:800 22px/1.2 'Plus Jakarta Sans',sans-serif;letter-spacing:-.01em;margin:28px 0 12px}
+.bar .back{order:-1}
+.logo{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 6px 16px -6px rgba(0,0,0,.45)}
+@media(max-width:600px){.logo{width:42px;height:42px;border-radius:12px}}
 .back{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:14px;width:44px;height:44px;font-size:26px;cursor:pointer;backdrop-filter:blur(4px)}
 .back:hover{background:rgba(255,255,255,.26)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -206,7 +209,7 @@ function curSlot(t){const s=t.matches.filter(m=>playable(m)&&!m.done).map(m=>m.s
 /* ---------- vues ---------- */
 function header(t){
  const inst=installEvt?`<button class="btn sm" data-act="install">Installer</button>`:'';
- let h=`<header class="top"><div class="wrap bar">${t||S.view==='new'?`<button class="back" data-act="home" aria-label="Retour">‹</button>`:''}<div><div class="kick">${t?esc(t.sport)+' · '+(t.mode==='team'?'par équipes':'en individuel'):'CreaTournoi · Mes apps EPS'}</div><h1>${t?esc(t.name):S.view==='new'?'Nouveau tournoi':'Tournois & rencontres'}</h1></div>${inst}</div>`;
+ let h=`<header class="top"><div class="wrap bar"><img class="logo" src="icon-192.png" alt="" width="52" height="52">${t||S.view==='new'?`<button class="back" data-act="home" aria-label="Retour">‹</button>`:''}<div><div class="kick">${t?esc(t.sport)+' · '+(t.mode==='team'?'par équipes':'en individuel'):'CreaTournoi · Mes apps EPS'}</div><h1>${t?esc(t.name):S.view==='new'?'Nouveau tournoi':'Tournois & rencontres'}</h1></div>${inst}</div>`;
  if(t){const done=t.matches.filter(m=>playable(m)&&m.done).length,all=t.matches.filter(playable).length;
   h+=`<div class="wrap"><div class="small">${done} / ${all} matchs joués · ${t.courts} ${esc(t.label.toLowerCase())}${t.courts>1?'s':''}</div><div class="prog"><i style="width:${all?done/all*100:0}%"></i></div></div>`;
   const tabs=[['matchs','Matchs'],['terrains',t.label+'s en direct'],...(t.groups.length?[['classement','Classement']]:[]),...(t.format!=='rr'?[['tableau','Phase finale']]:[]),['qr','QR élèves'],['participants',t.mode==='team'?'Équipes':'Joueurs'],['reglages','Réglages']];
