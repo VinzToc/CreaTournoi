@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.4.0",
+  "date": "2026-11-30",
+  "titre": "CreaTournoi 1.4 — 30 novembre 2026",
+  "items": [
+   "Fin de match au choix dans « Sur le terrain » : au temps (durée et chrono) ou aux points (nombre de points pour gagner, option 2 points d'écart), avec bulle d'information. Valeurs proposées selon l'activité : 11 au tennis de table, 21 au badminton, 25 au volley.",
+   "Les 4 formules de tournoi s'affichent sur des cartes de même taille.",
+   "Précision : le nombre de terrains ou tables est le total disponible pour la séance, toutes poules confondues."
+  ]
+ },
+ {
   "v": "1.3.1",
   "date": "2026-11-30",
   "titre": "Mise à jour du 30 novembre 2026",
