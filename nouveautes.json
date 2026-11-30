@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.3.0",
+  "date": "2026-11-30",
+  "titre": "CreaTournoi 1.3 — 30 novembre 2026",
+  "items": [
+   "Nouvelle formule « Poules seules » : des mini-tournois par poule, sans phase finale ; chaque poule a son classement et son vainqueur.",
+   "Composer les poules dans l'onglet Joueurs : choix de la poule de chaque joueur (groupes de niveau, mixité…), répartition en serpentin ou au hasard, compteur par poule.",
+   "Navigation repensée : les sections du tournoi sont dans une barre d'onglets en bas de l'écran, avec icônes, et un bouton « Mes tournois » en haut."
+  ]
+ },
+ {
   "v": "1.2.0",
   "date": "2026-11-30",
   "titre": "CreaTournoi 1.2 — 30 novembre 2026",
