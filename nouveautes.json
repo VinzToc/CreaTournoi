@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.5.0",
+  "date": "2026-11-30",
+  "titre": "CreaTournoi 1.5 — 30 novembre 2026",
+  "items": [
+   "Date de la séance dans la tuile « Le tournoi » (modifiable dans Réglages) : affichée sur la liste des tournois, en tête du tournoi et dans le programme copié."
+  ]
+ },
+ {
   "v": "1.4.0",
   "date": "2026-11-30",
   "titre": "CreaTournoi 1.4 — 30 novembre 2026",

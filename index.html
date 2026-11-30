@@ -59,9 +59,10 @@ h3{font:800 1.05rem/1.25 var(--sys);margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:16px}
 .muted{color:var(--mute)}.small{font-size:.88rem}
 label.f{display:grid;gap:6px;font-weight:700;font-size:.8rem;letter-spacing:.03em;color:var(--mute)}
-input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:rgba(0,0,0,.32);color:var(--ink)}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;min-height:44px;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:rgba(0,0,0,.32);color:var(--ink)}
 input:focus,select:focus,textarea:focus{border-color:var(--c1);outline:0}
 select option{background:#0f1d38}
+input[type=date]{color-scheme:dark}
 input::placeholder,textarea::placeholder{color:rgba(238,243,255,.38)}
 textarea{min-height:150px;resize:vertical}
 fieldset{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:18px;margin:0 0 16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -291,14 +292,16 @@ function hero(t){
  if(S.view==='new')return `<section class="hero"><p class="kick">Nouveau tournoi</p><h1 class="title">Mettre en place un tournoi</h1><p class="lead">Touchez la bulle <b>i</b> de chaque choix pour comprendre le type de tournoi que vous créez. Le résumé en bas de page se met à jour au fur et à mesure.</p></section>`;
  if(!t)return `<section class="hero"><p class="kick">Mes tournois</p><h1 class="title">Tournois & rencontres</h1><p class="lead">Poules autogérées, rotations sur plusieurs terrains ou tables, phase finale et liaison avec l'appli élève TournoiTerrain par QR code.</p></section>`;
  const done=t.matches.filter(m=>playable(m)&&m.done).length,all=t.matches.filter(playable).length;
- return `<section class="hero"><p class="kick">${esc(t.sport)} · ${t.mode==='team'?'par équipes':'en individuel'} · ${fmtName(t.format)}</p><h1 class="title">${esc(t.name)}</h1><div class="prog"><i style="width:${all?done/all*100:0}%"></i></div><div class="small muted">${done} / ${all} matchs joués · ${t.courts} ${esc(t.label.toLowerCase())}${t.courts>1?'s':''} · matchs ${finTxt(t)} · ${({auto:'arbitre automatique',manual:'arbitre choisi à chaque match',none:'sans arbitre'})[t.refMode]||''}</div></section>`}
+ return `<section class="hero"><p class="kick">${t.date?esc(frDate(t.date))+' · ':''}${esc(t.sport)} · ${t.mode==='team'?'par équipes':'en individuel'} · ${fmtName(t.format)}</p><h1 class="title">${esc(t.name)}</h1><div class="prog"><i style="width:${all?done/all*100:0}%"></i></div><div class="small muted">${done} / ${all} matchs joués · ${t.courts} ${esc(t.label.toLowerCase())}${t.courts>1?'s':''} · matchs ${finTxt(t)} · ${({auto:'arbitre automatique',manual:'arbitre choisi à chaque match',none:'sans arbitre'})[t.refMode]||''}</div></section>`}
 function viewHome(){
  const cards=S.list.map(t=>{const all=t.matches.filter(playable).length,d=t.matches.filter(m=>playable(m)&&m.done).length;
-  return `<div class="card tc"><div class="row"><span class="pill">${esc(t.sport)}</span><span class="small muted">${t.players.length} ${L(t)}s · ${fmtName(t.format)}</span></div><h3 style="font:italic 900 1.2rem/1.2 var(--sys)">${esc(t.name)}</h3><div class="bar2"><i style="width:${all?d/all*100:0}%"></i></div><div class="small muted">${d}/${all} matchs joués</div><div class="row"><button class="btn blue" data-act="open" data-id="${t.id}">Ouvrir</button><button class="btn sm" data-act="dup" data-id="${t.id}">Dupliquer</button><button class="btn sm" data-act="del" data-id="${t.id}">Supprimer</button></div></div>`}).join('');
+  return `<div class="card tc"><div class="row"><span class="pill">${esc(t.sport)}</span>${t.date?`<span class="small muted">${esc(frDate(t.date))}</span>`:''}<span class="small muted">${t.players.length} ${L(t)}s · ${fmtName(t.format)}</span></div><h3 style="font:italic 900 1.2rem/1.2 var(--sys)">${esc(t.name)}</h3><div class="bar2"><i style="width:${all?d/all*100:0}%"></i></div><div class="small muted">${d}/${all} matchs joués</div><div class="row"><button class="btn blue" data-act="open" data-id="${t.id}">Ouvrir</button><button class="btn sm" data-act="dup" data-id="${t.id}">Dupliquer</button><button class="btn sm" data-act="del" data-id="${t.id}">Supprimer</button></div></div>`}).join('');
  return `<div class="row" style="margin:0 0 22px"><button class="btn pri" data-act="new">+ Nouveau tournoi</button><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer</button></div>
  ${S.list.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><h2>Aucun tournoi</h2><p class="muted">Créez un tournoi pour générer les matchs, les rotations de terrains et le classement.</p></div>`}
  <p class="small muted" style="margin-top:24px">Les données restent sur cet appareil (stockage local). Utilisez Exporter / Importer pour passer d'une tablette à l'autre.</p>`}
 const finTxt=t=>t.end==='points'?`en ${t.target||11} points${t.gap!==false?' (2 points d\'écart)':''}`:`de ${t.dur} min`;
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const frDate=v=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return '';return new Date(v+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})};
 const fmtName=f=>({rr:'Championnat',pools:'Poules seules',groups:'Poules + phase finale',ko:'Élimination directe'})[f];
 const INFO={
  mode:{solo:['Individuel','Un participant = un élève.','Chaque participant est <b>un élève</b> : badminton, tennis de table, lutte, escrime… Le classement est individuel, et un élève qui ne joue pas peut être désigné arbitre.'],
@@ -320,6 +323,7 @@ function viewNew(){const o=Object.keys(SPORTS).map(s=>`<option>${esc(s)}</option
  <fieldset><legend>Le tournoi</legend>
  <label class="f">Nom<input type="text" name="name" required placeholder="Ex. Badminton 4e B — cycle 2"></label>
  <label class="f">Activité<select name="sport">${o}</select></label>
+ <label class="f">Date de la séance<input type="date" name="date" value="${todayIso()}" required></label>
  ${choice('mode','solo','Mode : qui s\'affronte ?')}</fieldset>
  <fieldset><legend>Formule</legend>
  ${choice('format','groups','Quel type de tournoi ?')}
@@ -427,7 +431,7 @@ function viewPlayers(t){const team=t.mode==='team';
  <span class="small muted">L'ordre sert de tête de série : il répartit les poules en serpentin et place le tableau final.</span></form>
  ${team?`<form id="fmix" class="card" style="display:grid;gap:12px;align-content:start"><h2 style="margin:0">Composer des équipes au hasard</h2><label class="f">Liste des élèves (un par ligne)<textarea name="eleves" placeholder="Prénom Nom"></textarea></label><label class="f">Nombre d'équipes<input type="number" name="n" min="2" max="40" value="4"></label><button class="btn" type="submit">Tirer au sort</button><span class="small muted">Remplit la liste d'équipes ; vérifiez puis enregistrez.</span></form>`:''}${grpCard(t)}</div>`}
 function viewSet(t){const sel=(n,v,opts)=>`<select name="${n}">${opts.map(([k,l])=>`<option value="${esc(k)}" ${String(v)===String(k)?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
- return `<form id="fset" data-fin="${t.end||'time'}"><fieldset><legend>Général</legend><label class="f">Nom<input type="text" name="name" value="${esc(t.name)}"></label><label class="f">Activité${sel('sport',t.sport,Object.keys(SPORTS).map(s=>[s,s]))}</label>${choice('mode',t.mode,'Mode : qui s\'affronte ?')}</fieldset>
+ return `<form id="fset" data-fin="${t.end||'time'}"><fieldset><legend>Général</legend><label class="f">Nom<input type="text" name="name" value="${esc(t.name)}"></label><label class="f">Activité${sel('sport',t.sport,Object.keys(SPORTS).map(s=>[s,s]))}</label><label class="f">Date de la séance<input type="date" name="date" value="${esc(t.date||'')}"></label>${choice('mode',t.mode,'Mode : qui s\'affronte ?')}</fieldset>
  <fieldset><legend>Arbitrage</legend>${choice('refMode',t.refMode,'Qui arbitre ?')}<p class="small muted full" style="margin:0">Changer ce réglage met à jour les matchs non joués, sans effacer les scores.</p></fieldset>
  <fieldset><legend>Matchs & affichage</legend><label class="f">Appellation${sel('label',t.label,['Terrain','Table','Court','Atelier'].map(x=>[x,x]))}</label>${choice('fin',t.end||'time','Comment se termine un match ?')}
  <label class="f time-only">Durée d'un match (min)<input type="number" name="dur" min="1" max="120" value="${t.dur}"><span class="hint">Le chrono décompte cette durée.</span></label>
@@ -517,7 +521,7 @@ const act={
  clk(){S.clock.run=!S.clock.run;S.clock.last=Date.now();render()},
  clkreset(){S.clock.left=T().dur*60;S.clock.run=false;render()},
  clkplus(){S.clock.left+=60;updClock()},
- share(){const t=T();const ms=t.matches.filter(playable).sort((a,b)=>a.slot-b.slot||a.court-b.court);let out=t.name+'\nMatchs '+finTxt(t)+'\n';let s=0;
+ share(){const t=T();const ms=t.matches.filter(playable).sort((a,b)=>a.slot-b.slot||a.court-b.court);let out=t.name+(t.date?' — '+frDate(t.date):'')+'\nMatchs '+finTxt(t)+'\n';let s=0;
   for(const m of ms){if(m.slot!==s){s=m.slot;out+=`\nRotation ${s}\n`}out+=`  ${t.label} ${m.court} : ${nm(t,m.a)} – ${nm(t,m.b)}${m.done?` (${m.sa}-${m.sb})`:''}${m.ref&&t.refMode!=='none'?` · arb. ${nm(t,m.ref)}`:''}\n`}copy(out)},
  export(){const txt=JSON.stringify({app:'creatournoi',v:1,list:S.list});
   S.dlg={title:'Exporter les tournois',html:`<p class="small muted">Copiez ce texte ou téléchargez le fichier, puis importez-le sur un autre appareil.</p><textarea readonly style="min-height:160px">${esc(txt)}</textarea>`,extra:`<button class="btn pri" data-act="copyexp">Copier</button><button class="btn" data-act="dlexp">Télécharger</button>`};render()},
@@ -533,10 +537,10 @@ const act={
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const f=act[el.dataset.act];if(!f)return;
  if(el.dataset.act==='closebg'){if(ev.target===el)act.close();return}ev.preventDefault();f(el,ev)});
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f));const t=T();
- if(f.id==='fnew'){const n={id:uid(),name:d.name.trim()||'Tournoi',sport:d.sport,mode:d.mode,format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),label:d.label,dur:Math.max(1,num(d.dur,8)),end:d.fin==='points'?'points':'time',target:Math.max(1,num(d.target,11)),gap:!!d.gap,refMode:d.refMode||'auto',selfRun:d.org!=='prof',cpg:Math.min(3,Math.max(1,num(d.cpg,1))),obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)},players:parsePlayers(d.players),matches:[],groups:[]};
+ if(f.id==='fnew'){const n={id:uid(),name:d.name.trim()||'Tournoi',date:/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:todayIso(),sport:d.sport,mode:d.mode,format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),label:d.label,dur:Math.max(1,num(d.dur,8)),end:d.fin==='points'?'points':'time',target:Math.max(1,num(d.target,11)),gap:!!d.gap,refMode:d.refMode||'auto',selfRun:d.org!=='prof',cpg:Math.min(3,Math.max(1,num(d.cpg,1))),obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)},players:parsePlayers(d.players),matches:[],groups:[]};
   generate(n);S.list.unshift(n);S.cur=n.id;S.view='t';S.tab='matchs';S.filter='todo';save();render();return}
  if(f.id==='fset'){const rm=d.refMode||t.refMode;if(rm!==t.refMode){t.refMode=rm;const open=t.matches.filter(m=>!m.done);open.forEach(m=>{m.ref=null});if(rm==='auto'){const g=open.filter(m=>m.stage==='g');assignRefs(t,g,t.players.map(p=>p.id))}}
-  Object.assign(t,{name:d.name.trim()||t.name,sport:d.sport,mode:d.mode||t.mode,label:d.label,dur:Math.max(1,num(d.dur,t.dur)),end:d.fin==='points'?'points':'time',target:Math.max(1,num(d.target,t.target||11)),gap:!!d.gap,obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)}});save();flash('Réglages enregistrés');return}
+  Object.assign(t,{name:d.name.trim()||t.name,date:/^\d{4}-\d{2}-\d{2}$/.test(d.date||'')?d.date:(t.date||''),sport:d.sport,mode:d.mode||t.mode,label:d.label,dur:Math.max(1,num(d.dur,t.dur)),end:d.fin==='points'?'points':'time',target:Math.max(1,num(d.target,t.target||11)),gap:!!d.gap,obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)}});save();flash('Réglages enregistrés');return}
  if(f.id==='fstruct'){confirmDo('Régénérer le calendrier ?','Tous les matchs et scores de ce tournoi seront recréés à partir des participants actuels.','Régénérer',()=>{Object.assign(t,{format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),...(Math.max(1,num(d.nGroups,2))!==t.nGroups?{assign:null}:{}),selfRun:d.org!=='prof',cpg:Math.min(3,Math.max(1,num(d.cpg,1)))});generate(t);save()},true);return}
  if(f.id==='fpl'){const pl=parsePlayers(d.players,t.players);confirmDo('Régénérer avec ces participants ?',`${pl.length} ${L(t)}s. Les matchs et scores existants seront recréés.`,'Régénérer',()=>{t.players=pl;generate(t);save()},true);return}
  if(f.id==='fgrp'){const ng=Math.max(2,Math.min(16,num(d.ng,2)));const A={};t.players.forEach(p=>{A[p.id]=num(d['g_'+p.id],0)});
@@ -580,7 +584,7 @@ try{if('serviceWorker' in navigator&&location.protocol.startsWith('http')){let h
 /* ---------- exemple au premier lancement ---------- */
 load();
 if(!S.list.length){const names=['Léa','Hugo','Inès','Noah','Jade','Adam','Chloé','Yanis','Manon','Sacha','Lina','Malo'];
- const d={id:uid(),name:'Tennis de table — AS du mercredi (exemple)',sport:'Tennis de table',mode:'solo',format:'groups',nGroups:3,qual:2,courts:3,selfRun:true,label:'Table',dur:10,end:'points',target:11,gap:true,refMode:'auto',obs:['Points gagnants','Fautes directes','Services ratés'],pts:{w:3,d:1,l:0},players:names.map(n=>({id:uid(),name:n,members:[]})),matches:[],groups:[]};
+ const d={id:uid(),name:'Tennis de table — AS du mercredi (exemple)',date:todayIso(),sport:'Tennis de table',mode:'solo',format:'groups',nGroups:3,qual:2,courts:3,selfRun:true,label:'Table',dur:10,end:'points',target:11,gap:true,refMode:'auto',obs:['Points gagnants','Fautes directes','Services ratés'],pts:{w:3,d:1,l:0},players:names.map(n=>({id:uid(),name:n,members:[]})),matches:[],groups:[]};
  generate(d);let k=7;d.matches.filter(m=>m.slot<=2).forEach(m=>{k=(k*31+11)%97;m.sa=k%2?3:k%3;m.sb=k%2?k%3:3;m.done=true});S.list.push(d);save()}
 render();
 }
