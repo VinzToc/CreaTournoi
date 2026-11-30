@@ -91,6 +91,7 @@ legend{font:800 .74rem var(--sys);letter-spacing:.12em;text-transform:uppercase;
 .sum p{margin:0;font-weight:700;flex:1 1 300px}.sum p span{color:var(--c1)}
 form:not([data-format=groups]) .g-only{display:none}
 form[data-format=ko] .nko{display:none}
+form:not([data-org=auto]) .auto-only,form[data-format=ko] .auto-only{display:none}
 .seg{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:4px;width:max-content;max-width:100%}
 .seg button{border:0;background:none;padding:0 14px;min-height:38px;cursor:pointer;font-weight:800;border-radius:10px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--gB);color:#fff}
@@ -135,6 +136,9 @@ td.pts{font:700 22px var(--cond);color:var(--c1)}
 .court .vs span:last-child{text-align:right}
 .court .big{font:700 46px/1 var(--cond);white-space:nowrap;color:var(--c1);text-shadow:0 0 18px rgba(255,204,26,.45)}
 .court .prog{margin:0}
+.cline{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:rgba(0,0,0,.22);border-radius:12px;padding:8px 10px}
+.cline b{color:var(--c1);white-space:nowrap}.cline i{font-style:normal;color:var(--c3);font-weight:800;font-size:.8rem}.cline small{display:block;opacity:.8}
+.cline .btn{background:#fff;color:#0a4fd0;border:0}
 .court.free{background:var(--panel);color:var(--mute);border:2px dashed var(--line);box-shadow:none}.court.free::after{display:none}
 .clockcard{display:grid;gap:10px;justify-items:start;margin:0 0 18px}
 .clock{font:700 clamp(68px,14vw,128px)/1 var(--cond);white-space:nowrap;color:var(--c1);text-shadow:0 0 30px rgba(255,204,26,.35)}
@@ -214,8 +218,9 @@ function generate(t){const ids=t.players.map(p=>p.id);t.matches=[];t.groups=[];t
  ids.forEach((id,i)=>{const r=Math.floor(i/G),c=i%G;groups[r%2?G-1-c:c].push(id)});
  t.groups=groups;const per=groups.map(rr);const maxR=Math.max(...per.map(p=>p.length));const list=[];
  for(let r=0;r<maxR;r++)per.forEach((rounds,gi)=>(rounds[r]||[]).forEach(([a,b])=>list.push({id:uid(),stage:'g',group:gi,round:r,a,b,sa:null,sb:null,done:false})));
- if(t.selfRun){const by={};groups.forEach((_,gi)=>(by[gi%t.courts+1]=by[gi%t.courts+1]||[]).push(gi));
-  for(const c in by){let slot=1;for(let r=0;r<maxR;r++)for(const gi of by[c])list.filter(x=>x.group===gi&&x.round===r).forEach(x=>{x.court=+c;x.slot=slot++})}
+ if(t.selfRun){const k=Math.max(1,Math.min(t.cpg||1,t.courts)),nb=Math.max(1,Math.floor(t.courts/k)),by={};
+  groups.forEach((_,gi)=>(by[gi%nb]=by[gi%nb]||[]).push(gi));
+  for(const b in by){const q=[];for(let r=0;r<maxR;r++)for(const gi of by[b])q.push(...list.filter(x=>x.group===gi&&x.round===r));pack(q,k,1);q.forEach(x=>{x.court+=b*k})}
   list.sort((a,b)=>a.slot-b.slot||a.court-b.court)}
  else pack(list,t.courts,1);if(t.refMode==='auto')assignRefs(t,list,ids);t.matches=list}
 function buildKO(t,ent){t.matches=t.matches.filter(m=>m.stage!=='ko');if(ent.length<2)return;
@@ -266,7 +271,7 @@ const INFO={
  format:{rr:['Championnat','Tous contre tous, une fois.','Chaque participant rencontre <b>tous les autres une fois</b>. C\'est la formule la plus équitable : tout le monde joue le même nombre de matchs. Nombre de matchs : n × (n − 1) / 2, soit <b>28 matchs pour 8 joueurs</b>. Idéal pour un petit groupe, ou pour un cycle sur plusieurs séances.'],
   groups:['Poules + phase finale','Des poules, puis un tableau final.','Les participants sont répartis en <b>poules</b> (en serpentin selon l\'ordre de la liste, qui sert de tête de série). Chacun joue contre tous les membres de sa poule, puis <b>les premiers de chaque poule</b> se qualifient pour un tableau à élimination directe (quarts, demies, finale). Bon compromis entre temps de jeu et enjeu : adapté à une séance.'],
   ko:['Élimination directe','Le perdant sort, le vainqueur avance.','Chaque match est <b>éliminatoire</b> : le vainqueur passe au tour suivant jusqu\'à la finale. Très rapide (n − 1 matchs), mais <b>la moitié des participants ne joue qu\'un match</b>. Si le nombre n\'est pas une puissance de 2, les premiers de la liste sont exemptés du 1er tour.']},
- org:{auto:['Poules autogérées','Une poule par terrain, gérée par un élève.','Chaque poule a <b>son terrain</b> et s\'organise seule : un <b>élève gestionnaire</b> reçoit le tournoi de sa poule par QR code dans l\'appli TournoiTerrain, lance les matchs les uns après les autres et renvoie les scores. Vous suivez l\'avancement de chaque poule et récupérez les résultats par QR.'],
+ org:{auto:['Poules autogérées','Chaque poule sur 1 à 3 terrains, gérée par un élève.','Chaque poule a <b>son terrain</b> (ou 2 ou 3 terrains pour jouer plusieurs matchs à la fois) et s\'organise seule : un <b>élève gestionnaire</b> reçoit le tournoi de sa poule par QR code dans l\'appli TournoiTerrain, lance les matchs les uns après les autres et renvoie les scores. Vous suivez l\'avancement de chaque poule et récupérez les résultats par QR.'],
   prof:['Rotations pilotées','Tous les terrains tournent ensemble.','Les matchs sont répartis pour <b>occuper tous les terrains en même temps</b>, rotation après rotation, à votre signal (chrono intégré). Un joueur ne joue jamais deux matchs dans la même rotation. Vous saisissez les scores, ou les récupérez par QR auprès des arbitres.']},
  refMode:{auto:['Automatique','L\'appli désigne un arbitre.','Pour chaque match, l\'appli désigne un arbitre <b>parmi les joueurs qui ne jouent pas</b> (de la même poule quand les poules sont autogérées), en <b>équilibrant</b> le nombre d\'arbitrages de chacun. Vous pouvez toujours changer l\'arbitre d\'un match.'],
   manual:['Manuel','Vous choisissez à chaque match.','Aucun arbitre n\'est désigné à l\'avance : <b>vous</b>, ou l\'élève gestionnaire dans TournoiTerrain, <b>choisissez l\'arbitre</b> au moment de lancer ou de saisir chaque match.'],
@@ -286,7 +291,7 @@ function viewNew(){const o=Object.keys(SPORTS).map(s=>`<option>${esc(s)}</option
  <label class="f">Nombre de terrains / tables<input type="number" name="courts" min="1" max="40" value="3"></label>
  <label class="f">Appellation<select name="label"><option>Terrain</option><option>Table</option><option>Court</option><option>Atelier</option></select></label>
  <label class="f">Durée d'un match pour le chrono (min)<input type="number" name="dur" min="1" max="120" value="8"></label>
- <div class="full nko">${choice('org','auto','Organisation des matchs')}</div></fieldset>
+ <div class="full nko">${choice('org','auto','Organisation des matchs')}</div><label class="f auto-only">Terrains ou tables par poule<select name="cpg">${[1,2,3].map(k=>`<option value="${k}" ${k===1?'selected':''}>${k} par poule</option>`).join('')}</select></label><p class="small muted full auto-only" style="margin:-6px 0 0">Avec 2 ou 3 terrains par poule, plusieurs matchs de la même poule se jouent en même temps ; l'élève gestionnaire les pilote tous depuis son téléphone.</p></fieldset>
  <fieldset><legend>Arbitrage</legend>${choice('refMode','auto','Qui arbitre ?')}</fieldset>
  <fieldset><legend>Observation & barème</legend>
  <label class="f full">Critères observés par les élèves dans TournoiTerrain (séparés par des virgules)<input type="text" name="obs" value="Points gagnants, Fautes directes"></label>
@@ -300,17 +305,25 @@ function summary(f){const fd=Object.fromEntries(new FormData(f));
  const el=f.querySelector('#sum');if(!el)return;
  const names='players' in fd?String(fd.players).split('\n').map(x=>x.trim()).filter(Boolean):(T()?.players||[]).map(p=>p.name);
  if(names.length<2){el.textContent='Ajoutez au moins 2 participants pour voir le résumé du tournoi.';return}
- const tt={format:fd.format,nGroups:Math.max(1,num(fd.nGroups,2)),qual:Math.max(1,num(fd.qual,2)),courts:Math.max(1,num(fd.courts,1)),selfRun:fd.org==='auto',refMode:'none',players:names.map((n,i)=>({id:'p'+i,name:n})),matches:[],groups:[]};
+ const tt={format:fd.format,nGroups:Math.max(1,num(fd.nGroups,2)),qual:Math.max(1,num(fd.qual,2)),courts:Math.max(1,num(fd.courts,1)),selfRun:fd.org==='auto',cpg:Math.min(3,Math.max(1,num(fd.cpg,1))),refMode:'none',players:names.map((n,i)=>({id:'p'+i,name:n})),matches:[],groups:[]};
  generate(tt);const pl=tt.matches.filter(playable),rot=Math.max(0,...pl.map(m=>m.slot||0));const lab=String(f.querySelector('[name=label]')?.value||T()?.label||'terrain').toLowerCase();
  let txt=`<span>${names.length}</span> participants · `,warn='';
  if(tt.format==='ko')txt+=`<span>${pl.length}</span> matchs éliminatoires en <span>${tt.R}</span> tours`;
  else{const sz=tt.groups.map(g=>g.length),mn=Math.min(...sz),mx=Math.max(...sz);
   const used=new Set(pl.map(m=>m.court)).size;
   txt+=(tt.groups.length>1?`<span>${tt.groups.length}</span> poules de ${mn===mx?mn:mn+' à '+mx} · `:'')+`<span>${pl.length}</span> matchs${tt.groups.length>1?' de poule':''} en <span>${rot}</span> rotation${rot>1?'s':''} sur ${used} ${esc(lab)}${used>1?'s':''}`;
-  if(used<tt.courts)warn=`Attention : ${tt.courts-used} ${esc(lab)}${tt.courts-used>1?'s':''} sur ${tt.courts} reste${tt.courts-used>1?'nt':''} vide${tt.courts-used>1?'s':''}. ${tt.selfRun?'Avec les poules autogérées, il faut une poule par '+esc(lab)+' : augmentez le nombre de poules ou choisissez « Rotations pilotées ».':'Il y a moins de matchs simultanés possibles que de '+esc(lab)+'s.'}`;
+  const need=tt.groups.length*Math.min(tt.cpg,tt.courts);
+  if(tt.selfRun&&tt.cpg>1&&tt.groups.length>1)txt+=` (${Math.min(tt.cpg,tt.courts)} par poule)`;
+  const k=Math.min(tt.cpg,tt.courts),notes=[];
+  if(tt.selfRun&&k>1&&k>Math.floor(mx/2))notes.push(`Avec des poules de ${mx}, ${Math.max(1,Math.floor(mx/2))} ${esc(lab)}${Math.floor(mx/2)>1?'s':''} par poule suffi${Math.floor(mx/2)>1?'sent':'t'} : ${mx} joueurs ne peuvent pas jouer plus de ${Math.floor(mx/2)} match${Math.floor(mx/2)>1?'s':''} en même temps.`);
+  if(tt.selfRun&&k>1&&(fd.refMode||T()?.refMode)==='auto'&&mn-2*Math.min(k,Math.floor(mn/2))<Math.min(k,Math.floor(mn/2)))notes.push(`Arbitrage : dans une poule de ${mn} qui joue ${Math.min(k,Math.floor(mn/2))} matchs à la fois, il n'y a pas assez de joueurs au repos pour arbitrer chaque match ; les matchs sans arbitre désigné seront marqués « à choisir ».`);
+  if(tt.selfRun&&need>tt.courts)warn=`Il faudrait ${need} ${esc(lab)}s (${tt.groups.length} poules × ${Math.min(tt.cpg,tt.courts)}) : certaines poules partageront leurs ${esc(lab)}s et joueront à la suite.`;
+  else if(used<tt.courts)warn=`Attention : ${tt.courts-used} ${esc(lab)}${tt.courts-used>1?'s':''} sur ${tt.courts} reste${tt.courts-used>1?'nt':''} vide${tt.courts-used>1?'s':''}. ${tt.selfRun?'Augmentez le nombre de poules ou de '+esc(lab)+'s par poule, ou choisissez « Rotations pilotées ».':'Il y a moins de matchs simultanés possibles que de '+esc(lab)+'s.'}`;
+  tt.__notes=notes;
   if(tt.format==='groups'){const q=Math.min(names.length,tt.qual*tt.groups.length);txt+=` · puis <span>${Math.max(0,q-1)}</span> matchs de phase finale`}
   txt+=` · <span>${mx-1}</span> match${mx-1>1?'s':''} par ${L({mode:fd.mode||T()?.mode})}${tt.groups.length>1?' en poule':''}`}
- el.innerHTML=txt+(warn?`<br><small style="color:var(--c3);font-weight:600">${warn}</small>`:'')}
+ const all=[warn,...(tt.__notes||[])].filter(Boolean);
+ el.innerHTML=txt+all.map(w=>`<br><small style="color:var(--c3);font-weight:600">${w}</small>`).join('')}
 function refLine(t,m){if(t.refMode==='none')return '';if(m.ref)return `<span class="ref">Arbitre : ${esc(nm(t,m.ref))}</span>`;return t.refMode==='manual'&&!m.done?'<span class="ref need">Arbitre : à choisir</span>':''}
 function matchRow(t,m){const ok=m.a&&m.b&&m.a!=='BYE'&&m.b!=='BYE';const w=m.done?winner(m):null;
  return `<button class="m${m.done?' done':''}" data-act="score" data-id="${m.id}" ${ok?'':'disabled'}><span class="ct">${esc(t.label)} ${m.court}<i>${esc(stageTag(t,m))}</i></span><span class="p r${w===m.a?' w':''}">${esc(nm(t,m.a))}</span><span class="sc${m.done?'':' todo'}">${m.done?`${m.sa} – ${m.sb}`:'à jouer'}</span><span class="p${w===m.b?' w':''}">${esc(nm(t,m.b))}</span>${refLine(t,m)}</button>`}
@@ -320,13 +333,16 @@ function viewMatches(t){const f=S.filter;let ms=t.matches.filter(playable);
  const seg=[['todo','À jouer'],['all','Tous'],['done','Terminés']].map(([k,v])=>`<button data-act="filter" data-k="${k}" aria-pressed="${f===k}">${v}</button>`).join('');
  return `<div class="row" style="margin:0 0 8px;justify-content:space-between"><div class="seg">${seg}</div><button class="btn sm" data-act="share">Copier le programme</button></div>
  ${slots.length?slots.map(s=>`<section class="slot"><div class="when"><span>Rotation</span><b>${s}</b></div><div class="ms">${ms.filter(m=>m.slot===s).sort((a,b)=>a.court-b.court).map(m=>matchRow(t,m)).join('')}</div></section>`).join(''):`<div class="empty muted">${f==='todo'?'Tous les matchs sont joués.':'Aucun match.'}</div>`}`}
-function viewLiveAuto(t){const cells=Array.from({length:t.courts},(_,i)=>{const c=i+1;const ms=t.matches.filter(m=>m.court===c&&m.stage==='g');
-  if(!ms.length)return `<div class="court free"><h3>${esc(t.label)} ${c}</h3><div>Pas de poule sur ce terrain</div></div>`;
-  const d=ms.filter(m=>m.done).length,nx=ms.filter(m=>!m.done).sort((a,b)=>a.slot-b.slot)[0];const gs=[...new Set(ms.map(m=>G(m.group)))].join(', ');const sy=t.sync?.[c];
-  return `<div class="court"><h3>${esc(t.label)} ${c} · ${esc(gs)}</h3><div class="prog" style="margin:0"><i style="width:${d/ms.length*100}%"></i></div><div class="small">${d}/${ms.length} matchs${sy?` · dernier retour ${new Date(sy).toTimeString().slice(0,5)}`:' · aucun retour élève'}</div>
-  ${nx?`<div class="small" style="opacity:.85">Prochain match prévu</div><div class="vs"><span>${esc(nm(t,nx.a))}</span><span class="big" style="font-size:28px">vs</span><span>${esc(nm(t,nx.b))}</span></div>${t.refMode!=='none'?`<div class="small" style="opacity:.85">Arbitre : ${nx.ref?esc(nm(t,nx.ref)):'à choisir'}</div>`:''}`:'<div class="big" style="font-size:30px">Poule terminée</div>'}
-  <div class="row" style="position:relative;z-index:1"><button class="btn sm pri" data-act="qrcourt" data-c="${c}" ${nx?'':'disabled'}>QR gestionnaire</button>${nx?`<button class="btn sm" data-act="score" data-id="${nx.id}">Saisir un score</button>`:''}</div></div>`}).join('');
- return `<div class="scanbar"><div><b>Poules autogérées</b><div class="small">Scannez le QR « résultats » du gestionnaire de chaque poule pour mettre à jour le classement.</div></div><button class="btn" data-act="scanres">Scanner un résultat</button></div><div class="live">${cells}</div>`}
+function viewLiveAuto(t){const bl=blocks(t);
+ const cells=bl.map(b=>{const ms=t.matches.filter(m=>m.stage==='g'&&b.courts.includes(m.court));const d=ms.filter(m=>m.done).length;const gs=b.groups.map(G).join(', ');const sy=t.sync?.[b.courts[0]];
+  const lines=b.courts.map(c=>{const nx=ms.filter(m=>m.court===c&&!m.done).sort((x,y)=>x.slot-y.slot)[0];
+   return `<div class="cline"><b>${esc(t.label)} ${c}</b>${nx?`<span>${esc(nm(t,nx.a))} <i>vs</i> ${esc(nm(t,nx.b))}${t.refMode!=='none'?`<small>Arbitre : ${nx.ref?esc(nm(t,nx.ref)):'à choisir'}</small>`:''}</span><button class="btn sm" data-act="score" data-id="${nx.id}">Score</button>`:'<span class="muted">terminé</span>'}</div>`}).join('');
+  const left=ms.some(m=>!m.done);
+  return `<div class="court"><h3>${esc(gs)} · ${esc(courtLbl(t,b.courts))}</h3><div class="prog" style="margin:0"><i style="width:${d/ms.length*100}%"></i></div><div class="small">${d}/${ms.length} matchs${sy?` · dernier retour ${new Date(sy).toTimeString().slice(0,5)}`:' · aucun retour élève'}</div>
+  ${left?`<div class="small" style="opacity:.85">Prochain${b.courts.length>1?'s':''} match${b.courts.length>1?'s':''} prévu${b.courts.length>1?'s':''}</div>${lines}`:'<div class="big" style="font-size:30px">Poule terminée</div>'}
+  <div class="row"><button class="btn sm pri" data-act="qrcourt" data-c="${b.courts[0]}" ${left?'':'disabled'}>QR gestionnaire</button></div></div>`}).join('');
+ const used=new Set(bl.flatMap(b=>b.courts));const free=Array.from({length:t.courts},(_,i)=>i+1).filter(c=>!used.has(c));
+ return `<div class="scanbar"><div><b>Poules autogérées</b><div class="small">Scannez le QR « résultats » du gestionnaire de chaque poule pour mettre à jour le classement.</div></div><button class="btn" data-act="scanres">Scanner un résultat</button></div><div class="live">${cells}${free.length?`<div class="court free"><h3>${esc(courtLbl(t,free))}</h3><div>Sans poule</div></div>`:''}</div>`}
 function viewLive(t){if(t.selfRun&&t.matches.some(m=>m.stage==='g'&&!m.done))return viewLiveAuto(t);const s=curSlot(t);
  if(s==null)return `<div class="empty"><h2>Tournoi terminé</h2><p class="muted">Tous les matchs programmés ont un score.</p></div>`;
  if(S.clock.slot!==s){S.clock={left:t.dur*60,run:false,last:0,slot:s}}
@@ -363,7 +379,7 @@ function viewSet(t){const sel=(n,v,opts)=>`<select name="${n}">${opts.map(([k,l]
  <div class="row"><button class="btn pri" type="submit">Enregistrer</button></div></form>
  <h2>Structure du tournoi</h2>
  <form id="fstruct" data-format="${t.format}" data-org="${t.selfRun?'auto':'prof'}"><fieldset><legend>Formule</legend>${choice('format',t.format,'Quel type de tournoi ?')}<label class="f g-only">Nombre de poules<input type="number" name="nGroups" min="1" value="${t.nGroups}"></label><label class="f g-only">Qualifiés par poule<input type="number" name="qual" min="1" value="${t.qual}"></label></fieldset>
- <fieldset><legend>Sur le terrain</legend><label class="f">Terrains / tables<input type="number" name="courts" min="1" value="${t.courts}"></label><div class="full nko">${choice('org',t.selfRun?'auto':'prof','Organisation des matchs')}</div></fieldset>
+ <fieldset><legend>Sur le terrain</legend><label class="f">Terrains / tables<input type="number" name="courts" min="1" value="${t.courts}"></label><div class="full nko">${choice('org',t.selfRun?'auto':'prof','Organisation des matchs')}</div><label class="f auto-only">${esc(t.label)}s par poule<select name="cpg">${[1,2,3].map(k=>`<option value="${k}" ${k===(t.cpg||1)?'selected':''}>${k} par poule</option>`).join('')}</select></label><p class="small muted full auto-only" style="margin:-6px 0 0">Avec 2 ou 3 terrains par poule, plusieurs matchs de la même poule se jouent en même temps ; l'élève gestionnaire les pilote tous depuis son téléphone.</p></fieldset>
  <div class="sum"><p id="sum"></p><div class="row"><button class="btn hot" type="submit">Régénérer le calendrier</button></div></div><p class="small muted">Régénérer recrée tous les matchs : les scores saisis seront effacés.</p></form>`}
 function scoreDlg(t){const m=t.matches.find(x=>x.id===S.edit);if(!m)return '';
  const side=(k,id,v)=>`<div class="side"><b>${esc(nm(t,id))}</b><input type="number" inputmode="numeric" min="0" id="s${k}" value="${v??0}" aria-label="Score ${esc(nm(t,id))}"><div class="pm"><button class="btn" data-act="pm" data-k="${k}" data-d="-1" aria-label="moins">−</button><button class="btn" data-act="pm" data-k="${k}" data-d="1" aria-label="plus">+</button></div></div>`;
@@ -374,16 +390,21 @@ function dlg(){const d=S.dlg;if(!d)return '';
  return `<div class="ov" data-act="closebg"><div class="dlg" role="dialog" aria-modal="true"><h3>${esc(d.title)}</h3>${d.html||`<p>${esc(d.text)}</p>`}<div class="row">${d.ok?`<button class="btn ${d.danger?'hot':'pri'}" data-act="dlgok">${esc(d.ok)}</button>`:''}${d.extra||''}<button class="btn" data-act="close">${d.ok?'Annuler':'Fermer'}</button></div></div></div>`}
 function obsTable(t,m){if(!m.obs)return m.by?`<div class="small muted">Score transmis par ${esc(m.by)}</div>`:'';const o=m.obs.k||[];
  return `<div><div class="small muted">Observation${m.by?` de ${esc(m.by)}`:''}</div><table class="obs"><thead><tr><th>Critère</th><th>${esc(nm(t,m.a))}</th><th>${esc(nm(t,m.b))}</th></tr></thead><tbody>${o.map((k,i)=>`<tr><td>${esc(k)}</td><td>${num(m.obs.a?.[i],0)}</td><td>${num(m.obs.b?.[i],0)}</td></tr>`).join('')}</tbody></table></div>`}
-function courtPayload(t,c){const ok=m=>m.court===c&&playable(m)&&m.a&&m.b&&m.a!=='BYE'&&m.b!=='BYE';
- const ms=t.matches.filter(m=>ok(m)&&(!m.done||(t.selfRun&&m.stage==='g'))).sort((a,b)=>a.slot-b.slot);
+function blocks(t){const map={};t.groups.forEach((_,g)=>{const cs=[...new Set(t.matches.filter(m=>m.stage==='g'&&m.group===g).map(m=>m.court))].sort((a,b)=>a-b);if(!cs.length)return;const k=cs.join(',');(map[k]=map[k]||{courts:cs,groups:[]}).groups.push(g)});return Object.values(map).sort((a,b)=>a.courts[0]-b.courts[0])}
+const autoPhase=t=>t.selfRun&&t.matches.some(m=>m.stage==='g'&&!m.done);
+function courtLbl(t,cs){if(cs.length<2)return `${t.label} ${cs[0]}`;const run=cs.every((v,i)=>!i||v===cs[i-1]+1);return `${t.label}s ${run?cs[0]+'–'+cs[cs.length-1]:cs.join(', ')}`}
+function courtPayload(t,c){const cs=autoPhase(t)?(blocks(t).find(b=>b.courts.includes(c))?.courts||[c]):[c];c=cs[0];const ok=m=>cs.includes(m.court)&&playable(m)&&m.a&&m.b&&m.a!=='BYE'&&m.b!=='BYE';
+ const ms=t.matches.filter(m=>ok(m)&&(!m.done||(t.selfRun&&m.stage==='g'))).sort((a,b)=>a.slot-b.slot||a.court-b.court);
  const p=[],ph=[];const ix=id=>{if(!id)return -1;let i=p.indexOf(nm(t,id));if(i<0){p.push(nm(t,id));i=p.length-1}return i};
  const px=v=>{let i=ph.indexOf(v);if(i<0){ph.push(v);i=ph.length-1}return i};
  const gs=[...new Set(ms.filter(m=>m.stage==='g').map(m=>m.group))];if(t.selfRun)gs.forEach(g=>t.groups[g].forEach(ix));
  const m=ms.map(x=>{const a=[x.id,x.slot,ix(x.a),ix(x.b),ix(x.ref),px(stageTag(t,x)),x.stage==='ko'?1:0];if(x.done)a.push(x.sa,x.sb);return a});
  const left=ms.filter(x=>!x.done).length;
- return {n:left,total:ms.length,g:gs.map(G),txt:'EPS-T2'+JSON.stringify({t:t.id,n:t.name,s:t.sport,l:t.label,c,auto:t.selfRun&&gs.length?1:0,rm:({auto:'a',manual:'m',none:'n'})[t.refMode]||'a',w:[t.pts.w,t.pts.d,t.pts.l],o:t.obs||[],p,ph,m})}}
-function viewQR(t){const cells=Array.from({length:t.courts},(_,i)=>{const p=courtPayload(t,i+1),sy=t.sync?.[i+1];
-  return `<div class="card tc"><h3>${esc(t.label)} ${i+1}${p.g.length&&t.selfRun?' · '+esc(p.g.join(', ')):''}</h3><div class="small muted">${p.n} match(s) à jouer${t.selfRun&&p.total?` sur ${p.total}`:''}${sy?` · dernier retour ${new Date(sy).toTimeString().slice(0,5)}`:''}</div><div class="row"><button class="btn pri" data-act="qrcourt" data-c="${i+1}" ${p.n?'':'disabled'}>Afficher le QR</button></div></div>`}).join('');
+ const extra=cs.length>1?{cs,mc:ms.map(x=>x.court)}:{};
+ return {n:left,total:ms.length,g:gs.map(G),cs,title:courtLbl(t,cs)+(t.selfRun&&gs.length?' · '+gs.map(G).join(', '):''),txt:'EPS-T2'+JSON.stringify({t:t.id,n:t.name,s:t.sport,l:t.label,c,...extra,auto:t.selfRun&&gs.length?1:0,rm:({auto:'a',manual:'m',none:'n'})[t.refMode]||'a',w:[t.pts.w,t.pts.d,t.pts.l],o:t.obs||[],p,ph,m})}}
+function viewQR(t){const starts=autoPhase(t)?blocks(t).map(b=>b.courts[0]):Array.from({length:t.courts},(_,i)=>i+1);
+ const cells=starts.map(c0=>{const p=courtPayload(t,c0),sy=t.sync?.[c0],i=c0-1;
+  return `<div class="card tc"><h3>${esc(p.title)}</h3><div class="small muted">${p.n} match(s) à jouer${t.selfRun&&p.total?` sur ${p.total}`:''}${sy?` · dernier retour ${new Date(sy).toTimeString().slice(0,5)}`:''}</div><div class="row"><button class="btn pri" data-act="qrcourt" data-c="${i+1}" ${p.n?'':'disabled'}>Afficher le QR</button></div></div>`}).join('');
  return `<div class="scanbar"><div><b>Récupérer les scores</b><div class="small">À la fin du match, l'élève affiche son QR « résultats » : scannez-le ici.</div></div><button class="btn" data-act="scanres">Scanner un résultat</button></div>
  <h2>Envoyer les matchs à un terrain</h2><p class="muted" style="margin-top:-6px">${t.selfRun?`Poules autogérées : l'élève gestionnaire de chaque poule scanne le QR de son ${esc(t.label.toLowerCase())}. Il reçoit tout le tournoi de sa poule (ordre des matchs, arbitre désigné parmi les joueurs au repos, classement) et le fait vivre sur place.`:`L'élève arbitre scanne le QR de son ${esc(t.label.toLowerCase())} : il reçoit les matchs prévus, les noms et l'arbitre.`} Grille d'observation : ${esc((t.obs||[]).join(', ')||'aucun critère')}.</p>
  <div class="grid">${cells}</div>
@@ -396,7 +417,8 @@ function handleResult(txt){if(!/^EPS-R1/.test(txt)){S.dlg={title:'QR non reconnu
  const st=r=>!r.m.done?'nouveau':(r.m.sa===r.sa&&r.m.sb===r.sb?'déjà saisi':'différent');
  const bad=rows.filter(r=>r.m.stage==='ko'&&r.sa===r.sb);
  S.cur=t.id;S.view='t';
- S.dlg={title:`Résultats ${t.label} ${d.c}${d.by?' · '+d.by:''}`,html:`<p class="muted" style="margin:0">${esc(t.name)}</p>${rows.length?`<table><thead><tr><th>Rot.</th><th>Match</th><th>Score</th><th>État</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.m.slot}</td><td>${esc(nm(t,r.m.a))} – ${esc(nm(t,r.m.b))}</td><td><b>${r.sa} – ${r.sb}</b>${st(r)==='différent'?`<div class="small err">avant : ${r.m.sa} – ${r.m.sb}</div>`:''}</td><td class="small">${st(r)}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun match terminé dans ce QR.</p>'}${bad.length?`<p class="err small">${bad.length} match(s) à élimination directe à égalité seront ignorés.</p>`:''}`,
+ const bl=autoPhase(t)?blocks(t).find(b=>b.courts.includes(num(d.c,0))):null;
+ S.dlg={title:`Résultats ${bl?courtLbl(t,bl.courts):t.label+' '+d.c}${d.by?' · '+d.by:''}`,html:`<p class="muted" style="margin:0">${esc(t.name)}</p>${rows.length?`<table><thead><tr><th>Rot.</th><th>Match</th><th>Score</th><th>État</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.m.slot}</td><td>${esc(nm(t,r.m.a))} – ${esc(nm(t,r.m.b))}</td><td><b>${r.sa} – ${r.sb}</b>${st(r)==='différent'?`<div class="small err">avant : ${r.m.sa} – ${r.m.sb}</div>`:''}</td><td class="small">${st(r)}</td></tr>`).join('')}</tbody></table>`:'<p>Aucun match terminé dans ce QR.</p>'}${bad.length?`<p class="err small">${bad.length} match(s) à élimination directe à égalité seront ignorés.</p>`:''}`,
   ok:rows.length?`Intégrer ${rows.length} score(s)`:'',fn:()=>{rows.forEach(r=>{if(r.m.stage==='ko'&&r.sa===r.sb)return;r.m.sa=r.sa;r.m.sb=r.sb;r.m.done=true;r.m.by=d.by||'';if(Array.isArray(r.oa)&&(t.obs||[]).length)r.m.obs={k:t.obs.slice(),a:r.oa,b:r.ob}});resolveKO(t);save()}};render()}
 function render(){const t=T();let body='';
  if(S.view==='new')body=viewNew();else if(!t)body=viewHome();
@@ -442,7 +464,7 @@ const act={
  copyexp(){copy(JSON.stringify({app:'creatournoi',v:1,list:S.list}))},
  dlexp(){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'creatournoi',v:1,list:S.list})],{type:'application/json'}));a.download='creatournoi.json';a.click()}catch(e){}},
  import(){$('#file').click()},
- qrcourt(e){const t=T(),c=num(e.dataset.c,1),p=courtPayload(t,c);if(!p.n){flash('Aucun match à jouer sur ce terrain');return}showQR(`${t.label} ${c}${t.selfRun&&p.g.length?' · '+p.g.join(', '):''}`,t.selfRun&&p.g.length?`À scanner par l'élève gestionnaire de la poule (${p.n} match(s) restant(s)). Rescannez à tout moment pour resynchroniser.`:`À scanner avec l'app élève (${p.n} match(s)).`,p.txt)},
+ qrcourt(e){const t=T(),c=num(e.dataset.c,1),p=courtPayload(t,c);if(!p.n){flash('Aucun match à jouer sur ce terrain');return}showQR(p.title,t.selfRun&&p.g.length?`À scanner par l'élève gestionnaire de la poule (${p.n} match(s) restant(s)). Rescannez à tout moment pour resynchroniser.`:`À scanner avec l'app élève (${p.n} match(s)).`,p.txt)},
  qrapp(){const u=ELEVE_URL;S.dlg={title:'App élève',html:`<p class="muted" style="margin:0">Les élèves scannent ce QR avec l'appareil photo pour ouvrir et installer l'app.</p><div class="qrbig">${QRT.svg(u)}</div><div class="code">${esc(u)}</div>`};render()},
  scanres(){QRT.scan('Scanner les résultats',handleResult)},
  copycode(e){copy(e.dataset.code)},
@@ -451,11 +473,11 @@ const act={
 document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const f=act[el.dataset.act];if(!f)return;
  if(el.dataset.act==='closebg'){if(ev.target===el)act.close();return}ev.preventDefault();f(el,ev)});
 document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=Object.fromEntries(new FormData(f));const t=T();
- if(f.id==='fnew'){const n={id:uid(),name:d.name.trim()||'Tournoi',sport:d.sport,mode:d.mode,format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),label:d.label,dur:Math.max(1,num(d.dur,8)),refMode:d.refMode||'auto',selfRun:d.org!=='prof',obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)},players:parsePlayers(d.players),matches:[],groups:[]};
+ if(f.id==='fnew'){const n={id:uid(),name:d.name.trim()||'Tournoi',sport:d.sport,mode:d.mode,format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),label:d.label,dur:Math.max(1,num(d.dur,8)),refMode:d.refMode||'auto',selfRun:d.org!=='prof',cpg:Math.min(3,Math.max(1,num(d.cpg,1))),obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)},players:parsePlayers(d.players),matches:[],groups:[]};
   generate(n);S.list.unshift(n);S.cur=n.id;S.view='t';S.tab='matchs';S.filter='todo';save();render();return}
  if(f.id==='fset'){const rm=d.refMode||t.refMode;if(rm!==t.refMode){t.refMode=rm;const open=t.matches.filter(m=>!m.done);open.forEach(m=>{m.ref=null});if(rm==='auto'){const g=open.filter(m=>m.stage==='g');assignRefs(t,g,t.players.map(p=>p.id))}}
   Object.assign(t,{name:d.name.trim()||t.name,sport:d.sport,mode:d.mode||t.mode,label:d.label,dur:Math.max(1,num(d.dur,t.dur)),obs:parseObs(d.obs),pts:{w:num(d.pw,3),d:num(d.pd,1),l:num(d.pl,0)}});save();flash('Réglages enregistrés');return}
- if(f.id==='fstruct'){confirmDo('Régénérer le calendrier ?','Tous les matchs et scores de ce tournoi seront recréés à partir des participants actuels.','Régénérer',()=>{Object.assign(t,{format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),selfRun:d.org!=='prof'});generate(t);save()},true);return}
+ if(f.id==='fstruct'){confirmDo('Régénérer le calendrier ?','Tous les matchs et scores de ce tournoi seront recréés à partir des participants actuels.','Régénérer',()=>{Object.assign(t,{format:d.format,nGroups:Math.max(1,num(d.nGroups,2)),qual:Math.max(1,num(d.qual,2)),courts:Math.max(1,num(d.courts,1)),selfRun:d.org!=='prof',cpg:Math.min(3,Math.max(1,num(d.cpg,1)))});generate(t);save()},true);return}
  if(f.id==='fpl'){const pl=parsePlayers(d.players,t.players);confirmDo('Régénérer avec ces participants ?',`${pl.length} ${L(t)}s. Les matchs et scores existants seront recréés.`,'Régénérer',()=>{t.players=pl;generate(t);save()},true);return}
  if(f.id==='fmix'){const el=d.eleves.split('\n').map(s=>s.trim()).filter(Boolean);const n=Math.max(2,num(d.n,4));for(let i=el.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[el[i],el[j]]=[el[j],el[i]]}
   const teams=Array.from({length:n},(_,i)=>({name:'Équipe '+(i+1),m:[]}));el.forEach((e,i)=>teams[i%n].m.push(e));

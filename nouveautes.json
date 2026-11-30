@@ -1,5 +1,15 @@
 [
  {
+  "v": "1.2.0",
+  "date": "2026-11-30",
+  "titre": "CreaTournoi 1.2 — 30 novembre 2026",
+  "items": [
+   "Poules autogérées : chaque poule peut jouer son tournoi sur 1, 2 ou 3 terrains ou tables (réglage « Terrains par poule »). Plusieurs matchs de la poule se jouent alors en même temps, sans qu'un élève ait deux matchs à la fois.",
+   "Vue « en direct » et QR codes regroupés par poule : un seul QR gestionnaire par poule, quel que soit le nombre de terrains.",
+   "Le résumé de création signale les terrains en trop pour la taille des poules et les matchs qui manqueront d'arbitre au repos."
+  ]
+ },
+ {
   "v": "1.1.0",
   "date": "2026-11-27",
   "titre": "CreaTournoi 1.1 — 27 novembre 2026",
