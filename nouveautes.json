@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.5.1",
+  "date": "2026-11-30",
+  "titre": "Mise à jour du 30 novembre 2026",
+  "items": [
+   "Correction d'affichage : « Organisation des matchs » est mieux séparé des cartes de choix dans la tuile « Sur le terrain »."
+  ]
+ },
+ {
   "v": "1.5.0",
   "date": "2026-11-30",
   "titre": "CreaTournoi 1.5 — 30 novembre 2026",
