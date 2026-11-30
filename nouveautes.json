@@ -1,5 +1,16 @@
 [
  {
+  "v": "1.6.0",
+  "date": "2026-11-30",
+  "titre": "CreaTournoi 1.6 — lien avec SuiviProf et modèles",
+  "items": [
+   "Importer une classe du portail Mes Apps EPS (création, onglet Joueurs, composition d'équipes) : chaque joueur est relié à son élève.",
+   "Onglet Classement : bilan par joueur (joués, gagnés, arbitrés, classement selon la formule) et bouton « Envoyer dans SuiviProf », qui crée ou met à jour la colonne « 🏆 Tournoi » de la séance. La colonne peut aussi être ajoutée depuis SuiviProf et se met à jour toute seule.",
+   "Modèles de tournoi : enregistrez les réglages d'un tournoi (sans élèves ni scores) sous le nom de votre choix, téléchargez-les en .json pour un autre appareil ou la bibliothèque VinzNeuron, et créez un tournoi à partir d'un modèle.",
+   "Bouton « Mes tournois » plus visible en haut de l'écran."
+  ]
+ },
+ {
   "v": "1.5.1",
   "date": "2026-11-30",
   "titre": "Mise à jour du 30 novembre 2026",
