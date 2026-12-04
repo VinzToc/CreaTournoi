@@ -314,7 +314,7 @@ function hero(t){
 function viewHome(){
  const cards=S.list.map(t=>{const all=t.matches.filter(playable).length,d=t.matches.filter(m=>playable(m)&&m.done).length;
   return `<div class="card tc"><div class="row"><span class="pill">${esc(t.sport)}</span>${t.date?`<span class="small muted">${esc(frDate(t.date))}</span>`:''}<span class="small muted">${t.players.length} ${L(t)}s · ${fmtName(t.format)}</span></div><h3 style="font:italic 900 1.2rem/1.2 var(--sys)">${esc(t.name)}</h3><div class="bar2"><i style="width:${all?d/all*100:0}%"></i></div><div class="small muted">${d}/${all} matchs joués</div><div class="row"><button class="btn blue" data-act="open" data-id="${t.id}">Ouvrir</button><button class="btn sm" data-act="dup" data-id="${t.id}">Dupliquer</button><button class="btn sm" data-act="modelof" data-id="${t.id}">Modèle</button><button class="btn sm" data-act="del" data-id="${t.id}">Supprimer</button></div></div>`}).join('');
- return `<div class="row" style="margin:0 0 22px"><button class="btn pri" data-act="new">+ Nouveau tournoi</button><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer (tournois ou modèle)</button></div>
+ return `<div class="row" style="margin:0 0 22px"><button class="btn pri" data-act="new">+ Nouveau tournoi</button><button class="btn" data-act="export">Exporter</button><button class="btn" data-act="import">Importer (tournois ou modèle)</button><button class="btn" data-act="scanq">📷 Scanner un QR</button></div>
  ${S.list.length?`<div class="grid">${cards}</div>`:`<div class="card empty"><h2>Aucun tournoi</h2><p class="muted">Créez un tournoi pour générer les matchs, les rotations de terrains et le classement.</p></div>`}
  ${viewModels()}
  <p class="small muted" style="margin-top:24px">Les données restent sur cet appareil (stockage local). Exporter / Importer transfère tous les tournois d'un appareil à l'autre ; un modèle (bouton « Modèle » d'un tournoi) ne garde que les réglages, sans les élèves.</p>`}
@@ -632,6 +632,7 @@ const act={
  mkko(){const t=T();const go=()=>{buildKO(t,qualifiers(t));save()};const left=t.matches.filter(m=>m.stage==='g'&&!m.done).length;
   if(left||t.matches.some(m=>m.stage==='ko'))confirmDo('Générer la phase finale ?',left?`${left} match(s) de poule ne sont pas joués : les qualifiés retenus sont ceux du classement actuel.`:'Le tableau existant et ses scores seront remplacés.','Générer',go);else{go();render()}},
  sendsp(){sendSP()},
+ scanq(){BIBP.scanner(d=>{if(!(d&&d.type==='modele'&&d.cfg&&typeof d.cfg==='object'))throw Error('ce n\'est pas un modèle CreaTournoi');importModele(d)})},
  savemodel(){modelDlg(T());render()},
  modelof(e){const t=S.list.find(x=>x.id===e.dataset.id);if(t){modelDlg(t);render()}},
  usemodel(e){const m=models().find(x=>x.id===e.dataset.id);if(!m)return;S.view='new';S.cur=null;S.preset=m;render()},
