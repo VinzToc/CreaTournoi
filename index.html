@@ -225,6 +225,7 @@ body.tb .toast{bottom:calc(88px + env(safe-area-inset-bottom))}
 <script src="lib/jsQR.js"></script>
 <script src="lib/qr-tools.js"></script>
 <script src="eps-core.js"></script>
+<script src="biblio-partage.js"></script>
 <input type="file" id="file" accept="application/json,.json" hidden>
 <script>
 {
@@ -406,7 +407,7 @@ function applyCfg(f,c){const el=f.elements;const set=(k,v)=>{if(el[k]&&v!=null)e
  if(el.gap)el.gap.checked=c.gap!==false;if(el.obs&&Array.isArray(c.obs))el.obs.value=c.obs.join(', ');if(c.pts){set('pw',c.pts.w);set('pd',c.pts.d);set('pl',c.pts.l)}
  f.dataset.format=c.format||f.dataset.format;f.dataset.org=c.selfRun===false?'prof':'auto';f.dataset.fin=c.end==='points'?'points':'time';summary(f)}
 function viewModels(){const L=models();if(!L.length)return '';
- return `<h2>Mes modèles</h2><div class="models">${L.map(m=>`<div class="model"><h3>${esc(m.nom)}</h3><span class="small muted">${esc(cfgSummary(m.cfg||{}))}</span>${m.desc?`<span class="small">${esc(m.desc)}</span>`:''}<div class="row"><button class="btn sm pri" data-act="usemodel" data-id="${esc(m.id)}">Utiliser</button><button class="btn sm" data-act="expmodel" data-id="${esc(m.id)}">Télécharger</button><button class="btn sm hot" data-act="delmodel" data-id="${esc(m.id)}">Supprimer</button></div></div>`).join('')}</div>`}
+ return `<h2>Mes modèles</h2><div class="models">${L.map(m=>`<div class="model"><h3>${esc(m.nom)}</h3><span class="small muted">${esc(cfgSummary(m.cfg||{}))}</span>${m.desc?`<span class="small">${esc(m.desc)}</span>`:''}<div class="row"><button class="btn sm pri" data-act="usemodel" data-id="${esc(m.id)}">Utiliser</button><button class="btn sm" data-act="expmodel" data-id="${esc(m.id)}">📤 Partager</button><button class="btn sm hot" data-act="delmodel" data-id="${esc(m.id)}">Supprimer</button></div></div>`).join('')}</div>`}
 const fmtName=f=>({rr:'Championnat',pools:'Poules seules',groups:'Poules + phase finale',ko:'Élimination directe'})[f];
 const INFO={
  mode:{solo:['Individuel','Un participant = un élève.','Chaque participant est <b>un élève</b> : badminton, tennis de table, lutte, escrime… Le classement est individuel, et un élève qui ne joue pas peut être désigné arbitre.'],
@@ -634,7 +635,7 @@ const act={
  savemodel(){modelDlg(T());render()},
  modelof(e){const t=S.list.find(x=>x.id===e.dataset.id);if(t){modelDlg(t);render()}},
  usemodel(e){const m=models().find(x=>x.id===e.dataset.id);if(!m)return;S.view='new';S.cur=null;S.preset=m;render()},
- expmodel(e){const m=models().find(x=>x.id===e.dataset.id);if(m){dl(`modele-${slug(m.nom)}.creatournoi.json`,modelFile(m));flash('Modèle téléchargé')}},
+ expmodel(e){const m=models().find(x=>x.id===e.dataset.id);if(m)BIBP.partager({app:'creatournoi',appNom:'CreaTournoi',prefixe:'CreaTournoi',activite:(m.cfg||{}).sport||'',nom:m.nom,desc:m.desc||'',resume:cfgSummary(m.cfg||{}),fichier:modelFile(m)})},
  delmodel(e){const m=models().find(x=>x.id===e.dataset.id);if(m)confirmDo('Supprimer ce modèle ?',`« ${m.nom} » sera retiré de vos modèles (les tournois déjà créés ne changent pas).`,'Supprimer',()=>{saveModels(models().filter(x=>x.id!==m.id))},true)},
  impcl(e){const to=e.dataset.to;pickClass('Importer une classe',(R,cl)=>{S.pr=R;const names=R.map(x=>x.n).join('\n');
   if(to==='fnew'){const f=$('#fnew');f.elements.players.value=names;if(!f.elements.name.value.trim())f.elements.name.value=`${f.elements.sport.value} ${cl}`;const n=$('#rostern');if(n)n.textContent=`${R.length} élève(s) de ${cl}`;summary(f)}
@@ -674,9 +675,11 @@ document.addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,d=
  if(f.id==='fmix'){const el=d.eleves.split('\n').map(s=>s.trim()).filter(Boolean);const n=Math.max(2,num(d.n,4));for(let i=el.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[el[i],el[j]]=[el[j],el[i]]}
   const teams=Array.from({length:n},(_,i)=>({name:'Équipe '+(i+1),m:[]}));el.forEach((e,i)=>teams[i%n].m.push(e));
   $('#fpl textarea').value=teams.map(x=>x.name+(x.m.length?' : '+x.m.join(', '):'')).join('\n');flash(`${n} équipes tirées au sort — vérifiez puis enregistrez`)}});
+function importModele(d){const m={id:uid(),nom:String(d.nom||'Modèle importé').slice(0,80),desc:String(d.desc||'').slice(0,500),cree:String(d.cree||todayIso()).slice(0,10),cfg:Object.fromEntries(CFG.filter(k=>k in d.cfg).map(k=>[k,d.cfg[k]]))};
+  if(!['rr','pools','groups','ko'].includes(m.cfg.format))m.cfg.format='groups';const L=models();L.unshift(m);saveModels(L);S.view='home';S.cur=null;render();flash(`Modèle « ${m.nom} » ajouté à vos modèles`);}
+BIBP.depuisLien(d=>{if(!(d&&d.type==='modele'&&d.cfg&&typeof d.cfg==='object'))throw Error('ce n\'est pas un modèle CreaTournoi');importModele(d)});
 $('#file').addEventListener('change',async ev=>{const fl=ev.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());
- if(d&&d.type==='modele'&&d.cfg&&typeof d.cfg==='object'){const m={id:uid(),nom:String(d.nom||'Modèle importé').slice(0,80),desc:String(d.desc||'').slice(0,500),cree:String(d.cree||todayIso()).slice(0,10),cfg:Object.fromEntries(CFG.filter(k=>k in d.cfg).map(k=>[k,d.cfg[k]]))};
-  if(!['rr','pools','groups','ko'].includes(m.cfg.format))m.cfg.format='groups';const L=models();L.unshift(m);saveModels(L);ev.target.value='';S.view='home';S.cur=null;render();flash(`Modèle « ${m.nom} » ajouté à vos modèles`);return}const l=(d.list||[]).filter(x=>x&&Array.isArray(x.players)&&Array.isArray(x.matches));
+ if(d&&d.type==='modele'&&d.cfg&&typeof d.cfg==='object'){importModele(d);ev.target.value='';return}const l=(d.list||[]).filter(x=>x&&Array.isArray(x.players)&&Array.isArray(x.matches));
  l.forEach(x=>{if(S.list.some(y=>y.id===x.id))x.id=uid();S.list.push(x)});save();flash(`${l.length} tournoi(s) importé(s)`)}catch(e){S.dlg={title:'Import impossible',text:'Ce fichier n\'est pas un export de CreaTournoi.'};render()}ev.target.value=''});
 document.addEventListener('change',e=>{if(e.target.id==='spcl')spUpd()});
 const upd=e=>{if(e.target.name==='fin'&&e.target.form)e.target.form.dataset.fin=e.target.value;const f=e.target.closest&&e.target.closest('#fnew,#fstruct');if(f)summary(f);if(e.target.closest&&e.target.closest('#fgrp'))grpUpdate()};document.addEventListener('input',upd);document.addEventListener('change',upd);

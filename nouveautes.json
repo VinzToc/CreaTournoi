@@ -1,5 +1,13 @@
 [
  {
+  "v": "1.7.0",
+  "date": "2026-12-04",
+  "titre": "CreaTournoi 1.7 — partage vers la bibliothèque",
+  "items": [
+   "Le bouton « 📤 Partager » d'un modèle ouvre une fenêtre : télécharger le fichier .json, l'envoyer, ou le proposer directement à la bibliothèque VinZ'Neuron."
+  ]
+ },
+ {
   "v": "1.6.0",
   "date": "2026-11-30",
   "titre": "CreaTournoi 1.6 — lien avec SuiviProf et modèles",
