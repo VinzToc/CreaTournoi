@@ -352,7 +352,7 @@ const inCl=(e,cl)=>e.classe===cl||grpOf(e).includes(cl);
 async function eleves(){try{return window.EPS?await EPS.all():[]}catch(e){return[]}}
 function pickClass(title,cb){eleves().then(E=>{const cls=[...new Set(E.flatMap(e=>[e.classe,...grpOf(e)]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr',{numeric:true}));
  const ov=document.createElement('div');ov.className='pk';
- ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${cls.length?`<label class="f">Classe ou groupe<select id="pkcl">${cls.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><p class="small muted" id="pkn" style="margin:0"></p><p class="small muted" style="margin:0">Les élèves gardent leur identifiant du portail : leurs résultats pourront être envoyés dans SuiviProf.</p>`:`<p>Aucune classe trouvée sur cet appareil. Importez d'abord vos listes Pronote dans <b>Mes Apps EPS</b> (même navigateur), puis revenez ici.</p>`}<div class="row">${cls.length?'<button class="btn pri" id="pkok">Utiliser cette classe</button>':''}<button class="btn" id="pkx">Annuler</button></div></div>`;
+ ov.innerHTML=`<div class="dlg" role="dialog" aria-modal="true"><h3>${esc(title)}</h3>${cls.length?`<label class="f">Classe ou groupe<select id="pkcl">${cls.map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><p class="small muted" id="pkn" style="margin:0"></p><p class="small muted" style="margin:0">Les élèves gardent leur identifiant du portail : leurs résultats pourront être envoyés dans SuiviProf.</p>`:`<p>Aucune classe trouvée sur cet appareil. Utilisez le bouton <b>👥 Import des élèves depuis MesAppsEPS</b> du bandeau, en haut de l'écran, puis revenez ici.</p>`}<div class="row">${cls.length?'<button class="btn pri" id="pkok">Utiliser cette classe</button>':''}<button class="btn" id="pkx">Annuler</button></div></div>`;
  document.body.appendChild(ov);const sel=ov.querySelector('#pkcl'),list=()=>E.filter(e=>inCl(e,sel.value)).sort((a,b)=>(a.nom+' '+a.prenom).localeCompare(b.nom+' '+b.prenom,'fr'));
  const upd=()=>{if(sel)ov.querySelector('#pkn').textContent=list().length+' élève(s)'};if(sel){sel.onchange=upd;upd()}
  ov.querySelector('#pkx').onclick=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)ov.remove()};
@@ -721,6 +721,7 @@ if(!S.list.length){const names=['Léa','Hugo','Inès','Noah','Jade','Adam','Chlo
 render();
 }
 </script>
+<script src="portail-barre.js" data-pdc="prof" defer></script>
 <script src="footer.js" data-pdc="prof" data-install="non" defer></script>
 <script src="nouveautes.js" defer></script>
 </body>

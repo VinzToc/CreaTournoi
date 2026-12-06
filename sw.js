@@ -1,7 +1,7 @@
 importScripts('version.js');
 // CreaTournoi — fonctionnement hors ligne au gymnase. La version (version.js) renouvelle le cache à chaque mise à jour.
 const CACHE='creatournoi-v'+APP_VERSION;
-const SHELL=['./','./index.html','./manifest.json','./version.js','./nouveautes.js','./nouveautes.json','./footer.js','./eps-core.js','./biblio-partage.js','./biblio-qr.js','./lib/qrcode.js','./lib/jsQR.js','./lib/qr-tools.js','./icon-192.png','./icon-512.png'];
+const SHELL=['./','./index.html','./manifest.json','./version.js','./nouveautes.js','./nouveautes.json','./footer.js','./portail-barre.js','./eps-core.js','./biblio-partage.js','./biblio-qr.js','./lib/qrcode.js','./lib/jsQR.js','./lib/qr-tools.js','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
